@@ -1,0 +1,33 @@
+{
+  "status": "PASS",
+  "meshes": 154,
+  "triangles": 422329,
+  "controls": 29,
+  "maxPositionComponentError": 0.00003476068377494812,
+  "maxUVComponentError": 0.0003317594528198242,
+  "maxNormalAngleDegrees": 0.058574194285673856,
+  "maxMorphComponentError": 0.000004998512268065622,
+  "maxMatrixComponentError": 7.264316082000732e-7,
+  "matrixComponentsCompared": 8532,
+  "zeroSourceNormals": 2,
+  "checks": [
+    "decoded topology matches retained source meshes",
+    "position, UV, normal and morph quantization bounded",
+    "start, middle and end of retained controls match Blender sample matrices",
+    "removed channels and tire morphs absent",
+    "control bounds clamp",
+    "version visibility",
+    "door, glass and suspension layering",
+    "reset returns mounts to identity",
+    "body paint color, matte roughness, clearcoat and defaults"
+  ],
+  "limitations": [
+    "Blender samples share the export evaluation policy. This is not an independent artist-intent oracle.",
+    "Simultaneous nonlinear constraint combinations use layered approximations."
+  ],
+  "inputs": {
+    "sourceRig": "47e2bb2473512bc257fb996fb4277a1f56792204b0456f52638472534ec3bea6",
+    "packedRig": "e0c3bbbec57a16caa8e4c2e7345b85a682340ce97172db10d4a4c4c411222500",
+    "packedData": "980d5462601e743a30b9cb5aceee7de3dd53f9b5f9099beceade5a6918ba7e35"
+  }
+}
