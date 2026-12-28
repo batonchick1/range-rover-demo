@@ -1,3 +1,4 @@
+import {PLATE_LETTERS,plateDefaults,sanitizeNumber,sanitizeRegion,pastedPlate,validPlate} from './plate-input.js';
 const $=s=>document.querySelector(s);
 const paths={
  night:'M20 14A9 9 0 0 1 10 3a9 9 0 1 0 10 11Z',
@@ -72,6 +73,56 @@ export function makePanel(api){
  for(const [v,label] of [[1,'Дорестайлинг'],[2,'Рестайлинг']]){
   const b=button(version,label,()=>set('version',v));updates.push(()=>btnState(b,val('version')===v))
  }
+ const plate=api.plateState,editor=$('#plateEditor');
+ const plateHeading=add('div',editor,'plate-heading');
+ add('h2',plateHeading,'','Ваш госномер');
+ const removePlate=button(plateHeading,'Удалить',()=>api.setPlate(plateDefaults()));
+ removePlate.setAttribute('aria-label','Удалить номер');removePlate.title='Убрать оба номера и рамки';
+ const fields=add('div',editor,'plate-fields');
+ const number=add('input',fields,'plate-number');
+ number.type='text';number.maxLength=6;number.placeholder='А123ВС';number.autocomplete='off';number.spellcheck=false;
+ number.setAttribute('aria-label','Номер без региона');number.setAttribute('autocapitalize','characters');
+ number.title='Буква, три цифры, две буквы. Допустимы '+PLATE_LETTERS.split('').join(' ');
+ const regionField=add('label',fields,'plate-region');
+ add('span',regionField,'','РЕГИОН');
+ const region=add('input',regionField);
+ region.type='text';region.inputMode='numeric';region.maxLength=3;region.placeholder='777';region.autocomplete='off';
+ region.setAttribute('aria-label','Регион');region.title='Две или три цифры';
+ const filterInput=(input,clean,key)=>{
+  const caret=input.selectionStart??input.value.length;
+  const pos=clean(input.value.slice(0,caret)).length;
+  const value=clean(input.value);
+  if(input.value!==value){input.value=value;input.setSelectionRange(pos,pos)}
+  api.setPlate({[key]:value})
+ };
+ number.oninput=e=>{if(!e.isComposing)filterInput(number,sanitizeNumber,'number')};
+ number.oncompositionend=()=>filterInput(number,sanitizeNumber,'number');
+ region.oninput=()=>filterInput(region,sanitizeRegion,'region');
+ number.onpaste=e=>{
+  const text=e.clipboardData?.getData('text');
+  if(!text)return;
+  const parsed=pastedPlate(text);
+  if(parsed.region!==null){
+   e.preventDefault();api.setPlate(parsed);
+   region.focus();region.setSelectionRange(region.value.length,region.value.length)
+  }
+ };
+ const plateStyles=add('div',editor,'plate-options');
+ const classic=button(plateStyles,'Классический',()=>api.setPlate({style:'classic'}));
+ const bold=button(plateStyles,'Жирный',()=>api.setPlate({style:'bold'}));
+ classic.title='Обычное начертание с флагом РФ';bold.title='Жирное начертание без флага';
+ const feedback=add('p',editor,'plate-feedback','Буквы А В Е К М Н О Р С Т У Х');
+ feedback.setAttribute('aria-live','polite');
+ updates.push(()=>{
+  if(number.value!==plate.number)number.value=plate.number;
+  if(region.value!==plate.region)region.value=plate.region;
+  const valid=validPlate(plate);
+  editor.classList.toggle('has-plate',valid);
+  removePlate.disabled=!plate.number&&!plate.region;
+  btnState(classic,plate.style==='classic');btnState(bold,plate.style==='bold');
+  const text=valid?'Номер установлен спереди и сзади':!plate.number&&!plate.region?'Буквы А В Е К М Н О Р С Т У Х':plate.number.length!==6?'Формат номера · А123ВС':plate.region.length<2?'Регион · две или три цифры':'Проверьте номер · А123ВС';
+  if(feedback.textContent!==text)feedback.textContent=text
+ });
  const move=tab('Механика','move'),light=tab('Свет','light'),trim=tab('Облик','trim');
  const doors=fold(move,'Двери и багажник',true);
  const sides={'F.L':'Передняя левая','F.R':'Передняя правая','R.L':'Задняя левая','R.R':'Задняя правая'};

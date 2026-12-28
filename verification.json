@@ -3,6 +3,31 @@
   "meshes": 154,
   "triangles": 422329,
   "controls": 29,
+  "plates": {
+    "status": "PASS",
+    "checks": [
+      "allowed Russian letters and Latin aliases",
+      "partial and invalid inputs",
+      "full plate paste splits region",
+      "two and three digit region validation",
+      "signs and frames initially disabled and non-pickable",
+      "rear sign follows lower tailgate, not upper",
+      "both signs follow body suspension",
+      "reset restores mounting transforms",
+      "disabling removes signs and frames"
+    ],
+    "browserChecks": [
+      "classic with flag and bold without flag",
+      "same region font size for 2 and 3 digits, no horizontal squeeze",
+      "main character spacing and wider 3-digit region compartment compared with GOST figures A.1/A.2",
+      "unclipped input at desktop and 390px viewport",
+      "default model loads with empty plate",
+      "full number paste, delete, front/rear and both body versions"
+    ],
+    "limitations": [
+      "Physical smartphone performance has not been measured."
+    ]
+  },
   "maxPositionComponentError": 0.00003476068377494812,
   "maxUVComponentError": 0.0003317594528198242,
   "maxNormalAngleDegrees": 0.058574194285673856,

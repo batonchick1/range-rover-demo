@@ -2,6 +2,8 @@ import {Vehicle,loadAsset} from './vehicle.js';
 import {Finishes,lightDefaults,paintDefaults} from './materials.js';
 import {Studio} from './studio.js';
 import {makePanel} from './panel.js';
+import {LicensePlates,loadPlateFont} from './plates.js';
+import {plateDefaults,sanitizeNumber,sanitizeRegion} from './plate-input.js';
 const B=window.BABYLON,V=B.Vector3,canvas=document.querySelector('#view'),tip=document.querySelector('#tip');
 const clamp=(v,l,h)=>Math.max(l,Math.min(v,h));
 function failure(e){
@@ -15,9 +17,11 @@ async function boot(){
  scene.skipPointerMovePicking=scene.skipPointerDownPicking=scene.skipPointerUpPicking=true;
  const camera=new B.ArcRotateCamera('Обзор',.7,1.3,8,new V(0,.84,-.19),scene);
  camera.minZ=.012;camera.maxZ=360;camera.fov=.58;camera.inertia=0;
- const {rig,buffer}=await loadAsset();
+ const [{rig,buffer}]=await Promise.all([loadAsset(),loadPlateFont()]);
  const studio=new Studio(scene,rig),materials=new Finishes(scene,rig);
  const car=new Vehicle(scene,rig,buffer,materials);
+ const plates=new LicensePlates(scene,car);
+ const plateState=plateDefaults();
  const lighting={...lightDefaults,autoWipe:0};
  const appearance={...paintDefaults};
  let beforeNight=null;
@@ -115,6 +119,12 @@ async function boot(){
   }
   dirty=true;panel?.update()
  }
+ function setPlate(values){
+  if('number' in values)plateState.number=sanitizeNumber(values.number);
+  if('region' in values)plateState.region=sanitizeRegion(values.region);
+  if('style' in values)plateState.style=values.style==='bold'?'bold':'classic';
+  dirty=true;panel?.update()
+ }
  function animate(id,to){
   tweens.set(id,{from:car.values[id],to,time:0});
  }
@@ -136,9 +146,10 @@ async function boot(){
   endMotion();spring=null;tweens.clear();wipePhase=0;beforeNight=null;
   Object.assign(lighting,lightDefaults,{autoWipe:0});
   Object.assign(appearance,paintDefaults);
+  Object.assign(plateState,plateDefaults());
   car.reset();dirty=true;panel?.update();look('orbit',true);
  }
- panel=makePanel({car,lighting,appearance,set,look,reset,toggle,select,day,night,previewing:()=>!!beforeNight?.preview});
+ panel=makePanel({car,lighting,appearance,plateState,setPlate,set,look,reset,toggle,select,day,night,previewing:()=>!!beforeNight?.preview});
  function fit(){
   engine.setHardwareScalingLevel(1/Math.min(1.5,devicePixelRatio||1));engine.resize();
   if(view)look(view,true);resize=false
@@ -287,10 +298,12 @@ async function boot(){
    if(!f)spring=null
   }
   car.update();
+  plates.updatePose();
   if(dirty||lastBlink!==blink){
    const s={...lighting};
    if(!blink)for(const k of ['frontL','frontR','tailL','tailR','sideL','sideR'])s[k]=0;
    materials.apply(s,appearance);studio.apply(s,car);dirty=false;lastBlink=blink
+   plates.set(plateState);
   }
   studio.ground.setEnabled(camera.position.y>-.025);
   studio.position(car);
