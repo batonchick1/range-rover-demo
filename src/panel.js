@@ -1,4 +1,4 @@
-import {PLATE_LETTERS,plateDefaults,sanitizeNumber,sanitizeRegion,pastedPlate,validPlate} from './plate-input.js';
+import {PLATE_LETTERS,plateDefaults,sanitizeNumber,sanitizeRegion,pastedPlate,validPlate,bindPlateInput} from './plate-input.js';
 const $=s=>document.querySelector(s);
 const paths={
  night:'M20 14A9 9 0 0 1 10 3a9 9 0 1 0 10 11Z',
@@ -88,24 +88,28 @@ export function makePanel(api){
  removePlate.setAttribute('aria-label','Удалить номер');removePlate.title='Убрать оба номера и рамки';
  const fields=add('div',editor,'plate-fields');
  const number=add('input',fields,'plate-number');
- number.type='text';number.maxLength=6;number.placeholder='А123ВС';number.autocomplete='off';number.spellcheck=false;
+ number.type='text';number.placeholder='А123ВС';number.autocomplete='off';number.spellcheck=false;
  number.setAttribute('aria-label','Номер без региона');number.setAttribute('autocapitalize','characters');
+ number.setAttribute('autocorrect','off');number.setAttribute('enterkeyhint','next');
+ number.pattern='['+PLATE_LETTERS+'][0-9]{3}['+PLATE_LETTERS+']{2}';
  number.title='Буква, три цифры, две буквы. Допустимы '+PLATE_LETTERS.split('').join(' ');
  const regionField=add('label',fields,'plate-region');
  add('span',regionField,'','РЕГИОН');
  const region=add('input',regionField);
- region.type='text';region.inputMode='numeric';region.maxLength=3;region.placeholder='777';region.autocomplete='off';
+ region.type='text';region.inputMode='numeric';region.placeholder='777';region.autocomplete='off';region.spellcheck=false;
  region.setAttribute('aria-label','Регион');region.title='Две или три цифры';
- const filterInput=(input,clean,key)=>{
-  const caret=input.selectionStart??input.value.length;
-  const pos=clean(input.value.slice(0,caret)).length;
-  const value=clean(input.value);
-  if(input.value!==value){input.value=value;input.setSelectionRange(pos,pos)}
-  api.setPlate({[key]:value})
- };
- number.oninput=e=>{if(!e.isComposing)filterInput(number,sanitizeNumber,'number')};
- number.oncompositionend=()=>filterInput(number,sanitizeNumber,'number');
- region.oninput=()=>filterInput(region,sanitizeRegion,'region');
+ region.setAttribute('autocorrect','off');region.setAttribute('enterkeyhint','done');
+ region.setAttribute('autocapitalize','off');region.pattern='[0-9]{2,3}';
+ // Limit committed values in the sanitizer, not with native maxlength: IMEs
+ // may temporarily include spaces or uncommitted characters in a candidate.
+ const numberInput=bindPlateInput(number,{clean:sanitizeNumber,allowed:PLATE_LETTERS+'0123456789',publish:value=>api.setPlate({number:value})});
+ const regionInput=bindPlateInput(region,{clean:sanitizeRegion,allowed:'0123456789',publish:value=>api.setPlate({region:value})});
+ number.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&!e.isComposing&&!numberInput.composing){e.preventDefault();numberInput.finish();region.focus()}
+ });
+ region.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&!e.isComposing&&!regionInput.composing){e.preventDefault();region.blur()}
+ });
  number.onpaste=e=>{
   const text=e.clipboardData?.getData('text');
   if(!text)return;
@@ -122,8 +126,8 @@ export function makePanel(api){
  const feedback=add('p',editor,'plate-feedback','Буквы А В Е К М Н О Р С Т У Х');
  feedback.setAttribute('aria-live','polite');
  updates.push(()=>{
-  if(number.value!==plate.number)number.value=plate.number;
-  if(region.value!==plate.region)region.value=plate.region;
+  numberInput.sync(plate.number);
+  regionInput.sync(plate.region);
   const valid=validPlate(plate);
   platePreview.textContent=plate.number?plate.number+(plate.region?' · '+plate.region:''):'Добавить';
   editor.classList.toggle('has-plate',valid);

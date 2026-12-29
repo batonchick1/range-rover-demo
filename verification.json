@@ -8,6 +8,8 @@
     "checks": [
       "allowed Russian letters and Latin aliases",
       "partial and invalid inputs",
+      "mobile composition drafts survive panel refresh and publish sanitized preview",
+      "compositionend/input ordering, blur fallback, invalid letters and external reset regression tests",
       "full plate paste splits region",
       "two and three digit region validation",
       "signs and frames initially disabled and non-pickable",
@@ -25,7 +27,8 @@
       "full number paste, delete, front/rear and both body versions"
     ],
     "limitations": [
-      "Physical smartphone performance has not been measured."
+      "Physical smartphone performance has not been measured.",
+      "Mobile keyboard event sequences are simulated in regression tests; physical Android/Yandex Browser input has not been tested."
     ]
   },
   "maxPositionComponentError": 0.00003476068377494812,
