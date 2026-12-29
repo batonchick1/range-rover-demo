@@ -22,9 +22,11 @@
 <aside>
  <div class="heading"><div><div class="kicker">СЕРИЯ L322</div><h1>Range Rover</h1></div><button id="reset" title="Вернуть все настройки" aria-label="Сбросить настройки">Сбросить</button></div>
  <div class="version" id="version"></div>
- <section id="plateEditor" class="plate-editor" aria-label="Госномер автомобиля"></section>
- <nav id="tabs"></nav>
- <div id="panels"></div>
+ <div id="panelScroll" class="panel-scroll">
+  <details id="plateEditor" class="plate-editor" aria-label="Госномер автомобиля" open></details>
+  <nav id="tabs"></nav>
+  <div id="panels"></div>
+ </div>
 </aside>
 <script>if(location.protocol==='file:')document.querySelector('#loading span').textContent='Распакуйте архив целиком и запустите «Открыть Range Rover.cmd»';</script>
 <script type="module" src="src/bootstrap.js"></script>

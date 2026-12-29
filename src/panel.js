@@ -27,12 +27,16 @@ function button(p,text,fn,icon){
 export function makePanel(api){
  const {car,lighting,appearance,set,look,reset,toggle,select}=api;
  const updates=[],names={},tabs=[],views=[];
+ const compact=matchMedia('(max-width:760px), (max-width:1000px) and (max-height:540px)');
  function btnState(b,state){b.classList.toggle('active',state);b.setAttribute('aria-pressed',String(state))}
  function tab(title,icon){
   const group=add('section',$('#panels'));
   const b=button($('#tabs'),title,()=>{
    for(const t of tabs){t.group.hidden=t.group!==group;btnState(t.b,t.b===b)}
-   $('#panels').scrollTop=0
+   if(compact.matches){
+    const scroll=$('#panelScroll');
+    scroll.scrollTop=Math.min(scroll.scrollTop,$('#panels').offsetTop-$('#tabs').offsetHeight)
+   }else $('#panels').scrollTop=0
   },icon);
   tabs.push({b,group});return group
  }
@@ -74,9 +78,13 @@ export function makePanel(api){
   const b=button(version,label,()=>set('version',v));updates.push(()=>btnState(b,val('version')===v))
  }
  const plate=api.plateState,editor=$('#plateEditor');
- const plateHeading=add('div',editor,'plate-heading');
+ editor.open=!compact.matches;
+ compact.addEventListener('change',()=>editor.open=!compact.matches);
+ const plateHeading=add('summary',editor,'plate-heading');
  add('h2',plateHeading,'','Ваш госномер');
+ const platePreview=add('span',plateHeading,'plate-preview','Добавить');
  const removePlate=button(plateHeading,'Удалить',()=>api.setPlate(plateDefaults()));
+ removePlate.addEventListener('click',e=>e.stopPropagation());
  removePlate.setAttribute('aria-label','Удалить номер');removePlate.title='Убрать оба номера и рамки';
  const fields=add('div',editor,'plate-fields');
  const number=add('input',fields,'plate-number');
@@ -117,6 +125,7 @@ export function makePanel(api){
   if(number.value!==plate.number)number.value=plate.number;
   if(region.value!==plate.region)region.value=plate.region;
   const valid=validPlate(plate);
+  platePreview.textContent=plate.number?plate.number+(plate.region?' · '+plate.region:''):'Добавить';
   editor.classList.toggle('has-plate',valid);
   removePlate.disabled=!plate.number&&!plate.region;
   btnState(classic,plate.style==='classic');btnState(bold,plate.style==='bold');
