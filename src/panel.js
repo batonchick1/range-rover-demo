@@ -1,4 +1,4 @@
-import {PLATE_LETTERS,plateDefaults,sanitizeNumber,sanitizeRegion,pastedPlate,validPlate,bindPlateInput} from './plate-input.js';
+import {PLATE_LETTERS,plateDefaults,sanitizeNumber,sanitizeRegion,pastedPlate,validPlate,bindPlateInput} from './plate-input.js?v=e060195f260a';
 const $=s=>document.querySelector(s);
 const paths={
  night:'M20 14A9 9 0 0 1 10 3a9 9 0 1 0 10 11Z',
@@ -125,6 +125,26 @@ export function makePanel(api){
  classic.title='Обычное начертание с флагом РФ';bold.title='Жирное начертание без флага';
  const feedback=add('p',editor,'plate-feedback','Буквы А В Е К М Н О Р С Т У Х');
  feedback.setAttribute('aria-live','polite');
+ // Opt-in diagnostics for an actual phone. No data leaves the page.
+ if(new URLSearchParams(location.search).has('plateDebug')){
+  const events=[],started=performance.now();
+  const info=add('p',editor,'plate-feedback','Проверка ввода · версия '+document.documentElement.dataset.build);
+  const report=add('textarea',editor,'plate-report');report.readOnly=true;report.hidden=true;report.rows=6;
+  report.setAttribute('aria-label','Отчёт о вводе номера');
+  for(const [field,input] of [['number',number],['region',region]]){
+   for(const type of ['beforeinput','input','compositionstart','compositionend','change','blur']){
+    input.addEventListener(type,e=>{
+     events.push({ms:Math.round(performance.now()-started),field,type,inputType:e.inputType,data:e.data,composing:e.isComposing,raw:input.value,state:{...plate}});
+     if(events.length>80)events.shift()
+    },true)
+   }
+  }
+  button(editor,'Скопировать отчёт ввода',async()=>{
+   const data={build:document.documentElement.dataset.build,browser:navigator.userAgent,number:number.value,region:region.value,numberCodes:[...number.value].map(c=>c+' U+'+c.codePointAt(0).toString(16)),state:{...plate},events};
+   report.value=JSON.stringify(data,null,2);report.hidden=false;
+   try{await navigator.clipboard.writeText(report.value);info.textContent='Отчёт скопирован'}catch{info.textContent='Отчёт ниже — его можно выделить и скопировать'}
+  }).className='plate-debug-copy'
+ }
  updates.push(()=>{
   numberInput.sync(plate.number);
   regionInput.sync(plate.region);

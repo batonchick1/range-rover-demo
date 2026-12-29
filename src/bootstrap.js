@@ -16,7 +16,7 @@ async function start(){
    document.head.append(script)
   });
  }finally{URL.revokeObjectURL(url)}
- await import('./app.js')
+ await import('./app.js?v=e060195f260a')
 }
 start().catch(error=>{
  const loader=document.querySelector('#loading');

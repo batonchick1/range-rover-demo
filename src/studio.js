@@ -1,4 +1,4 @@
-import {kelvin} from './materials.js';
+import {kelvin} from './materials.js?v=e060195f260a';
 const B=window.BABYLON,V=B.Vector3;
 // The channels are four separate angular irradiance profiles sampled in Cycles.
 // Reproject from the actual lamp axes, with cosine incidence and inverse-square falloff.

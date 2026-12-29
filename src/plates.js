@@ -1,4 +1,4 @@
-import {validPlate} from './plate-input.js';
+import {validPlate} from './plate-input.js?v=e060195f260a';
 const B=window.BABYLON;
 const FONT='RussianPlate';
 const WIDTH=520,HEIGHT=112,SCALE=4;

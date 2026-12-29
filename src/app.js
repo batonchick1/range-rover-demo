@@ -1,9 +1,9 @@
-import {Vehicle,loadAsset} from './vehicle.js';
-import {Finishes,lightDefaults,paintDefaults} from './materials.js';
-import {Studio} from './studio.js';
-import {makePanel} from './panel.js';
-import {LicensePlates,loadPlateFont} from './plates.js';
-import {plateDefaults,sanitizeNumber,sanitizeRegion} from './plate-input.js';
+import {Vehicle,loadAsset} from './vehicle.js?v=e060195f260a';
+import {Finishes,lightDefaults,paintDefaults} from './materials.js?v=e060195f260a';
+import {Studio} from './studio.js?v=e060195f260a';
+import {makePanel} from './panel.js?v=e060195f260a';
+import {LicensePlates,loadPlateFont} from './plates.js?v=e060195f260a';
+import {plateDefaults,sanitizeNumber,sanitizeRegion} from './plate-input.js?v=e060195f260a';
 const B=window.BABYLON,V=B.Vector3,canvas=document.querySelector('#view'),tip=document.querySelector('#tip');
 const clamp=(v,l,h)=>Math.max(l,Math.min(v,h));
 function failure(e){
